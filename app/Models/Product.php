@@ -17,9 +17,11 @@ class Product extends Model
         'gallery',
         'sale_price',
         'original_price',
+        'stock',
         'description',
         'color',
-        'weight'
+        'weight',
+
     ];
 
     protected $appends = ['isWishlisted'];

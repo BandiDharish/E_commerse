@@ -20,6 +20,28 @@ class CartController extends Controller
 
         $cart = Cart::where('user_id', Auth::id())->where('product_id', $id)->first();
 
+        /**
+         * Product Out Of Stock
+         */
+        if ($product->stock <= 0) {
+
+            return redirect()->back()->with('error', 'Out of stock');
+        }
+        /**
+         * Existing Cart Quantity
+         */
+        $existingQty = $cart ? $cart->quantity : 0;
+
+        $newQty = $existingQty + $quantity;
+
+        /**
+         * Stock Validation
+         */
+        if ($newQty > $product->stock) {
+
+            return redirect()->back()->with('error', "Only {$product->stock} items available in stock");
+        }
+
         if ($cart) {
 
             $cart->quantity += $quantity;
@@ -62,16 +84,47 @@ class CartController extends Controller
      */
     public function updateCart(Request $request, $id)
     {
-        $request->validate([
-            'quantity' => 'required|integer|min:1'
-        ]);
+        $request->validate(['quantity' => 'required|integer|min:1']);
 
         $cart = Cart::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
 
-        $cart->update([
-            'quantity' => $request->quantity
-        ]);
+        $product = $cart->product;
 
+        /**
+         * Product Deleted Safety
+         */
+        if (!$product) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Product not found'
+            ], 404);
+        }
+
+        /**
+         * Out Of Stock
+         */
+        if ($product->stock <= 0) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Out of stock'
+            ], 400);
+        }
+
+        /**
+         * Stock Validation
+         */
+        if ($request->quantity > $product->stock) {
+
+            return response()->json([
+                'success' => false,
+                'message' =>
+                "Only {$product->stock} items available in stock"
+            ], 400);
+        }
+
+        $cart->update(['quantity' => $request->quantity]);
         return response()->json([
             'success' => true,
             'quantity' => $cart->quantity,

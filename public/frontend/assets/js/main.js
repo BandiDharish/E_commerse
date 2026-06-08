@@ -1516,7 +1516,7 @@
     var checkOut = function () {
         $("#checkout-btn").on("click", function () {
             if ($("#checkOutAgree").is(":checked")) {
-                window.location.href = "checkout.html";
+                window.location.href = "{{ route('cart.checkout') }}";
             } else {
                 alert("Please agree to the Terms and Conditions before continuing.");
             }

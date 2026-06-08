@@ -33,6 +33,7 @@
                         <th>Gallery</th>
                         <th>Sale Price</th>
                         <th>Original Price</th>
+                        <th>Stock</th>
                         <th>Description</th>
                         <th>Color</th>
                         <th>Weight</th>
@@ -57,8 +58,8 @@
                             <td>
 
                                 @if ($product->thumbnail)
-                                    <img src="{{ asset('storage/'. $product->thumbnail) }}" width="70"
-                                        height="70" style="object-fit:cover;">
+                                    <img src="{{ asset('storage/' . $product->thumbnail) }}" width="70" height="70"
+                                        style="object-fit:cover;">
                                 @else
                                     No Image
                                 @endif
@@ -90,8 +91,8 @@
                                     @endphp
 
                                     @foreach ($gallery as $image)
-                                        <img src="{{ asset('storage/'. $image) }}" width="40"
-                                            height="40" style="object-fit:cover; margin:2px;">
+                                        <img src="{{ asset('storage/' . $image) }}" width="40" height="40"
+                                            style="object-fit:cover; margin:2px;">
                                     @endforeach
                                 @else
                                     No Gallery
@@ -108,7 +109,23 @@
                             <td>
                                 ₹{{ $product->original_price }}
                             </td>
+                            <td>
 
+                                @if ($product->stock > 0)
+                                    <span class="badge bg-success">
+
+                                        {{ $product->stock }}
+
+                                    </span>
+                                @else
+                                    <span class="badge bg-danger">
+
+                                        Out Of Stock
+
+                                    </span>
+                                @endif
+
+                            </td>
                             <!-- Description -->
                             <td style="min-width:200px;">
                                 {{ $product->description }}

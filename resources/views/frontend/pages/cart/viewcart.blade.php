@@ -68,6 +68,7 @@
                                         </th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
 
                                     @forelse ($cartItems as $item)
@@ -87,50 +88,51 @@
 
                                                 <div class="infor-prd">
 
-                                                    <h6>{{ $item->product->name }}</h6>
+                                                    <h6 class="mb-1">
+                                                        {{ $item->product->name }}
+                                                    </h6>
+
+                                                    @if ($item->product->stock <= 0)
+                                                        <small class="text-danger">
+                                                            Out Of Stock
+                                                        </small>
+                                                    @endif
 
                                                 </div>
 
                                             </td>
 
                                             <!-- Price -->
-                                            <td class="cart_price fw-semibold text-primary">
+                                            <td class="cart_price fw-semibold text-primary align-middle">
 
                                                 ₹{{ number_format($item->product->sale_price, 2) }}
 
                                             </td>
 
                                             <!-- Quantity -->
-                                            <td class="cart_quantity">
+                                            <td class="cart_quantity align-middle">
 
-                                                <div class="wg-quantity">
+                                                <div class="d-flex flex-column align-items-start">
 
-                                                    <button type="button" class="btn-quantity minus-quantity"
-                                                        data-id="{{ $item->id }}">
-                                                        -
-                                                    </button>
-
-                                                    <input class="quantity-product" type="number"
-                                                        value="{{ $item->quantity }}" min="1" readonly>
-
-                                                    <button type="button" class="btn-quantity plus-quantity"
-                                                        data-id="{{ $item->id }}">
-                                                        +
-                                                    </button>
+                                                    @include('frontend.partials.quantity-buttons', [
+                                                        'quantity' => $item->quantity,
+                                                    
+                                                        'stock' => $item->product->stock,
+                                                    ])
 
                                                 </div>
 
                                             </td>
 
                                             <!-- Total -->
-                                            <td class="fw-semibold text-primary item-total">
+                                            <td class="fw-semibold text-primary item-total align-middle">
 
                                                 ₹{{ number_format($item->product->sale_price * $item->quantity, 2) }}
 
                                             </td>
 
                                             <!-- Remove -->
-                                            <td class="text-center">
+                                            <td class="text-center align-middle">
 
                                                 <a href="{{ route('cart.remove', $item->id) }}"
                                                     onclick="return confirm('Remove this product?')"
@@ -148,12 +150,16 @@
 
                                         <tr>
                                             <td colspan="5" class="text-center py-4">
+
                                                 Your cart is empty
+
                                             </td>
                                         </tr>
                                     @endforelse
 
                                 </tbody>
+
+
                             </table>
                         </div>
                     </form>
@@ -275,7 +281,12 @@
 
                                 <form action="{{ route('cart.checkout') }}" method="GET">
                                     <button type="submit" id="checkout-btn"
-                                        class="action-checkout tf-btn w-100 animate-btn">
+                                        class="action-checkout tf-btn w-100 animate-btn"
+                                        @foreach ($cartItems as $item)
+
+                                           @if (!$item->product || $item->product->stock <= 0 || $item->quantity > $item->product->stock)
+                                           disabled
+                                           @endif @endforeach>
                                         <span class="fw-semibold">
                                             Process To Checkout
                                         </span>
@@ -308,9 +319,9 @@
             <div class="sect-heading">
                 <h4>You may be interested in…</h4>
             </div>
-            <div dir="ltr" class="swiper tf-swiper wrap-sw-over" data-preview="4" data-tablet="3"
-                data-mobile-sm="2" data-mobile="2" data-space-lg="30" data-space-md="20" data-space="10"
-                data-pagination="2" data-pagination-sm="2" data-pagination-md="3" data-pagination-lg="4">
+            <div dir="ltr" class="swiper tf-swiper wrap-sw-over" data-preview="4" data-tablet="3" data-mobile-sm="2"
+                data-mobile="2" data-space-lg="30" data-space-md="20" data-space="10" data-pagination="2"
+                data-pagination-sm="2" data-pagination-md="3" data-pagination-lg="4">
                 <div class="swiper-wrapper">
                     <!-- slide 1 -->
                     <div class="swiper-slide">
@@ -674,4 +685,5 @@
         </div>
     </section>
     <!-- /May Be -->
+
 @endsection

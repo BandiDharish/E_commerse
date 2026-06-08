@@ -20,7 +20,7 @@
 
                 <h3>My Orders</h3>
 
-                <p class="text-body-1 cl-text-2">
+                <p class="text-body-1 cl-text-2">       
                     Track your orders and view purchase history.
                 </p>
             </div>
@@ -66,21 +66,6 @@
                                     </div>
 
                                     <div class="row align-items-center">
-
-                                        {{-- Product Thumbnail --}}
-                                        {{-- <div class="col-md-2 text-center">
-
-                                            @if ($order->product && $order->product->thumbnail)
-                                                <a href="{{ route('products.productdetails', $order->product->id) }}">
-
-                                                    <img src="{{ asset('storage/' . $order->product->thumbnail) }}"
-                                                        alt="{{ $order->product->name }}" class="img-fluid rounded border"
-                                                        style="width:100px;height:200px;object-fit:cover;">
-
-                                                </a>
-                                            @endif
-
-                                        </div> --}}
                                         {{-- Product Thumbnails --}}
                                         <div class="col-md-2 text-center">
 

@@ -128,130 +128,297 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!--- cart---->
     <script>
         $(document).ready(function() {
 
-            // Load total automatically
+            // Load totals initially
             updateGrandTotal();
 
-            // Quantity change
             $(document).on(
                 'click',
                 '.plus-quantity, .minus-quantity',
-                function() {
+                function(e) {
+
+                    e.preventDefault();
 
                     let row =
                         $(this).closest('.tf-cart_item');
 
-                    let quantityInput = row.find('.quantity-product');
+                    let wrapper =
+                        $(this).closest('.wg-quantity');
+
+                    let quantityInput =
+                        wrapper.find('.quantity-product');
+
+                    let plusButton =
+                        wrapper.find('.plus-quantity');
+
+                    let stockMessage =
+                        wrapper.siblings('.stock-message');
+
+                    let lowStockMessage =
+                        wrapper.siblings('.low-stock-message');
+
                     let currentQuantity =
                         parseInt(quantityInput.val()) || 1;
 
-                    if ($(this).hasClass('plus-quantity')) {
-                        currentQuantity++;
-                    } else if ($(this).hasClass('minus-quantity') && currentQuantity > 1) {
-                        currentQuantity--;
-                    }
+                    let stock =
+                        parseInt(
+                            quantityInput.data('stock')
+                        ) || 0;
 
-                    quantityInput.val(currentQuantity);
+                    // ======================
+                    // PLUS BUTTON
+                    // ======================
+                    if ($(this).hasClass(
+                            'plus-quantity'
+                        )) {
 
-                    setTimeout(function() {
+                        // Stop at stock limit
+                        if (
+                            currentQuantity >= stock
+                        ) {
 
-                        // Product price
-                        let price =
-                            parseFloat(
-                                row.find('.cart_price')
-                                .text()
-                                .replace('₹', '')
-                                .trim()
-                            ) || 0;
-
-                        // Item total
-                        let itemTotal =
-                            price * currentQuantity;
-
-                        row.find('.item-total')
-                            .html(
-                                '₹' +
-                                itemTotal.toFixed(2)
+                            plusButton.prop(
+                                'disabled',
+                                true
                             );
 
-                        updateGrandTotal();
+                            stockMessage
+                                .removeClass(
+                                    'd-none'
+                                )
+                                .text(
+                                    'Out Of Stock'
+                                );
 
-                        let productId = row.data('cart-key') || row.data('product-id');
-                        if (!productId) {
-                            let removeLink = row.find('a[href*="/cart/remove/"]');
-                            if (removeLink.length) {
-                                let href = removeLink.attr('href');
-                                productId = href.split('/').pop();
+                            lowStockMessage.hide();
+
+                            return false;
+                        }
+
+                        currentQuantity++;
+
+                        quantityInput.val(
+                            currentQuantity
+                        );
+
+                        // Reached stock limit
+                        if (
+                            currentQuantity >= stock
+                        ) {
+
+                            plusButton.prop(
+                                'disabled',
+                                true
+                            );
+
+                            stockMessage
+                                .removeClass(
+                                    'd-none'
+                                )
+                                .text(
+                                    'Out Of Stock'
+                                );
+
+                            lowStockMessage.hide();
+                        }
+                    }
+
+                    // ======================
+                    // MINUS BUTTON
+                    // ======================
+                    if ($(this).hasClass(
+                            'minus-quantity'
+                        )) {
+
+                        if (
+                            currentQuantity > 1
+                        ) {
+
+                            currentQuantity--;
+
+                            quantityInput.val(
+                                currentQuantity
+                            );
+                        }
+
+                        // Enable plus again
+                        if (
+                            currentQuantity < stock
+                        ) {
+
+                            plusButton.prop(
+                                'disabled',
+                                false
+                            );
+
+                            stockMessage
+                                .addClass(
+                                    'd-none'
+                                )
+                                .text('');
+
+                            if (stock <= 5) {
+                                lowStockMessage.show();
                             }
                         }
+                    }
 
-                        if (productId) {
-                            let csrfToken = $('meta[name="csrf-token"]').attr('content');
-                            fetch('/cart/update/' + encodeURIComponent(productId), {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': csrfToken,
-                                    'X-Requested-With': 'XMLHttpRequest',
-                                },
-                                body: JSON.stringify({
-                                    quantity: currentQuantity,
-                                }),
-                            }).catch(function(error) {
-                                console.error('Cart update failed:', error);
-                            });
-                        }
+                    // ======================
+                    // CART TOTAL UPDATE
+                    // ======================
+                    if (row.length) {
 
-                    }, 100);
+                        setTimeout(function() {
+
+                            let currentQty =
+                                parseInt(
+                                    quantityInput.val()
+                                ) || 1;
+
+                            let price =
+                                parseFloat(
+                                    row.find(
+                                        '.cart_price'
+                                    )
+                                    .text()
+                                    .replace('₹', '')
+                                    .trim()
+                                ) || 0;
+
+                            let itemTotal =
+                                price * currentQty;
+
+                            row.find('.item-total')
+                                .html(
+                                    '₹' +
+                                    itemTotal.toFixed(2)
+                                );
+
+                            updateGrandTotal();
+
+                            let productId =
+                                row.data(
+                                    'cart-key'
+                                ) ||
+                                row.data(
+                                    'product-id'
+                                );
+
+                            if (!productId) {
+
+                                let removeLink =
+                                    row.find(
+                                        'a[href*="/cart/remove/"]'
+                                    );
+
+                                if (
+                                    removeLink.length
+                                ) {
+
+                                    let href =
+                                        removeLink.attr(
+                                            'href'
+                                        );
+
+                                    productId =
+                                        href.split('/')
+                                        .pop();
+                                }
+                            }
+
+                            if (productId) {
+
+                                let csrfToken =
+                                    $(
+                                        'meta[name="csrf-token"]'
+                                    ).attr(
+                                        'content'
+                                    );
+
+                                fetch(
+                                    '/cart/update/' +
+                                    encodeURIComponent(
+                                        productId
+                                    ), {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': csrfToken,
+                                            'X-Requested-With': 'XMLHttpRequest',
+                                        },
+                                        body: JSON.stringify({
+                                            quantity: currentQty,
+                                        }),
+                                    }
+                                ).catch(
+                                    function(
+                                        error
+                                    ) {
+                                        console.error(
+                                            'Cart update failed:',
+                                            error
+                                        );
+                                    }
+                                );
+                            }
+
+                        }, 100);
+                    }
                 }
             );
 
-
+            // ======================
             // TOTAL FUNCTION
+            // ======================
             function updateGrandTotal() {
 
                 let subtotal = 0;
 
-                // Calculate subtotal
-                $('.item-total').each(function() {
+                $('.item-total').each(
+                    function() {
 
-                    subtotal +=
-                        parseFloat(
-                            $(this)
-                            .text()
-                            .replace('₹', '')
-                            .trim()
-                        ) || 0;
-                });
+                        subtotal +=
+                            parseFloat(
+                                $(this)
+                                .text()
+                                .replace(
+                                    '₹',
+                                    ''
+                                )
+                                .trim()
+                            ) || 0;
+                    }
+                );
 
-                // Update subtotal
                 $('.subtotal-price')
                     .html(
                         '₹' +
                         subtotal.toFixed(2)
                     );
 
-                // Discount
                 let discount =
                     parseFloat(
                         $('.discount-price')
                         .text()
-                        .replace('-₹', '')
+                        .replace(
+                            '-₹',
+                            ''
+                        )
                         .trim()
                     ) || 0;
 
-                // Shipping
                 let shipping = 100;
 
-                // Grand Total
                 let total =
                     subtotal +
                     shipping -
                     discount;
 
-                // Update Total
                 $('.each-total-price')
                     .html(
                         '₹' +
@@ -262,7 +429,212 @@
         });
     </script>
 
+<!-- razerpay--->
+    <script>
+        $(document).ready(function() {
 
+            $('#rzp-button1').click(function(e) {
+
+                e.preventDefault();
+
+                let paymentMethod =
+                    $('input[name="payment_method"]:checked')
+                    .val();
+
+                // ===================
+                // CASH ON DELIVERY
+                // ===================
+                if (
+                    paymentMethod ===
+                    'cash_on_delivery'
+                ) {
+
+                    $('.tf-checkout-cart-main')
+                        .submit();
+
+                    return;
+                }
+
+                // ===================
+                // RAZORPAY PAYMENT
+                // ===================
+                $.ajax({
+
+                    url: "{{ route('razorpay.order') }}",
+
+                    method: 'POST',
+
+                    data: {
+                        _token: "{{ csrf_token() }}"
+                    },
+
+                    success: function(
+                        response
+                    ) {
+
+                        if (
+                            !response.success
+                        ) {
+
+                            alert(
+                                response.message
+                            );
+
+                            return;
+                        }
+
+                        let options = {
+
+                            key: "{{ config('services.razorpay.key') }}",
+
+                            amount: response.amount,
+
+                            currency: "INR",
+
+                            name: "Your Store",
+
+                            description: "Order Payment",
+
+                            order_id: response
+                                .razorpay_order_id,
+
+                            handler: function(
+                                razorpayResponse
+                            ) {
+
+                                $.ajax({
+
+                                    url: "{{ route('payment.success') }}",
+
+                                    method: 'POST',
+
+                                    data: {
+
+                                        _token: "{{ csrf_token() }}",
+
+                                        payment_id: razorpayResponse
+                                            .razorpay_payment_id,
+
+                                        address_id: $('#address_id')
+                                            .val()
+                                    },
+
+                                    success: function(
+                                        res
+                                    ) {
+
+                                        if (
+                                            res.success
+                                        ) {
+
+                                            window
+                                                .location
+                                                .href =
+                                                "{{ route('account.account-orders') }}";
+
+                                        } else {
+
+                                            alert(
+                                                res.message
+                                            );
+                                        }
+                                    },
+
+                                    error: function(
+                                        xhr
+                                    ) {
+
+                                        console
+                                            .log(xhr
+                                                .responseText);
+
+                                        alert(
+                                            'Payment success but order save failed'
+                                        );
+                                    }
+                                });
+                            },
+
+                            prefill: {
+
+                                name: $('#first_name')
+                                    .val() +
+                                    ' ' +
+                                    $('#last_name')
+                                    .val(),
+
+                                email: $('#email')
+                                    .val(),
+
+                                contact: $('#phone')
+                                    .val()
+                            },
+
+                            theme: {
+                                color: "#000"
+                            }
+                        };
+
+                        let rzp =
+                            new Razorpay(
+                                options
+                            );
+
+                        rzp.open();
+                    },
+
+                    error: function(
+                        xhr
+                    ) {
+
+                        console.log(
+                            xhr.responseText
+                        );
+
+                        alert(
+                            'Unable to create Razorpay order'
+                        );
+                    }
+                });
+
+            });
+
+        });
+    </script>
+
+<!-----alert procedu to check out------------->
+<script>
+$(document).ready(function () {
+
+    $('.action-checkout').click(
+        function (e) {
+
+            // Checkbox not checked
+            if (
+                !$('#checkOutAgree')
+                .is(':checked')
+            ) {
+
+                // Stop page redirect
+                e.preventDefault();
+
+                // Show popup
+                alert(
+                    'Please agree to the terms and conditions'
+                );
+
+                return false;
+            }
+
+            // Checkbox checked
+            $(this)
+                .closest('form')
+                .submit();
+        }
+    );
+
+});
+</script>
 
 
 

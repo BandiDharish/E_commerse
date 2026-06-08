@@ -39,14 +39,20 @@ class ProductController extends Controller
     // Store Product
     public function store(Request $request)
     {
+        $request->validate([
+            'category_id' => 'required',
+            'name' => 'required',
+            'sale_price' => 'required|numeric|min:0',
+            'original_price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+        ]);
+
         // Thumbnail Upload
         $thumbnail = null;
 
         if ($request->hasFile('thumbnail')) {
 
-            $thumbnail = $request
-                ->file('thumbnail')
-                ->store('product', 'public');
+            $thumbnail = $request->file('thumbnail')->store('product', 'public');
         }
 
         // Gallery Upload
@@ -54,10 +60,7 @@ class ProductController extends Controller
 
         if ($request->hasFile('gallery')) {
 
-            foreach (
-                $request->file('gallery') as $image
-            ) {
-
+            foreach ($request->file('gallery') as $image) {
                 $gallery[] = $image->store(
                     'product/gallery',
                     'public'
@@ -73,13 +76,11 @@ class ProductController extends Controller
 
             'thumbnail' => $thumbnail,
 
-            'gallery' => implode(
-                ',',
-                $gallery
-            ),
+            'gallery' => implode(',', $gallery),
 
             'sale_price' => $request->sale_price,
             'original_price' => $request->original_price,
+            'stock' => $request->stock,
             'description' => $request->description,
             'color' => $request->color,
             'weight' => $request->weight,
@@ -111,20 +112,19 @@ class ProductController extends Controller
 
         $categories = Category::all();
 
-        return view(
-            'backend.pages.product.edit',
-            compact(
-                'product',
-                'categories'
-            )
-        );
+        return view('backend.pages.product.edit', compact('product', 'categories'));
     }
 
     // Update Product
-    public function update(
-        Request $request,
-        $id
-    ) {
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'category_id' => 'required',
+            'name' => 'required',
+            'sale_price' => 'required|numeric|min:0',
+            'original_price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+        ]);
         $product = Product::findOrFail($id);
 
         // Thumbnail
@@ -212,15 +212,14 @@ class ProductController extends Controller
 
             'category_id' => $request->category_id,
             'name' => $request->name,
-            'slug' => Str::slug(
-                $request->name
-            ),
+            'slug' => Str::slug($request->name),
 
             'thumbnail' => $thumbnail,
             'gallery' => $gallery,
 
             'sale_price' => $request->sale_price,
             'original_price' => $request->original_price,
+            'stock' => $request->stock,
             'description' => $request->description,
             'color' => $request->color,
             'weight' => $request->weight,

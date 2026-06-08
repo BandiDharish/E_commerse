@@ -280,7 +280,7 @@
                                                 <input type="radio" name="payment_method" value="credit_card" checked>
 
                                                 <span class="pay-title fw-medium lh-24">
-                                                    Credit Card
+                                                    pay online
                                                 </span>
 
                                             </label>
@@ -304,11 +304,8 @@
                                     </div>
 
                                 </div>
-
-                                <button type="submit" id="saveAddressBtn" class="tf-btn animate-btn w-100">
-
+                                <button type="button" id="rzp-button1" class="tf-btn animate-btn w-100">
                                     Pay Now
-
                                 </button>
 
                         </form>

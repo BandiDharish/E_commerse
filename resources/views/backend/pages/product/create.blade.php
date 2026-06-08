@@ -112,7 +112,15 @@
                 <input type="text" name="weight" class="form-control">
 
             </div>
+            <!-- Stock -->
+            <div class="mb-3">
 
+                <label>Stock Quantity</label>
+
+                <input type="number" name="stock" class="form-control" min="0" value="0"
+                    placeholder="Enter stock quantity">
+
+            </div>
             <button class="btn btn-primary">
                 Save Product
             </button>

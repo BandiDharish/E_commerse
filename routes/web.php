@@ -1,22 +1,20 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\FrontendController;
-use App\Http\Controllers\CartController;
-
-// Backend Controllers
-use App\Http\Controllers\BackendController\CategoryController;
-use App\Http\Controllers\BackendController\DashboardController;
-use App\Http\Controllers\BackendController\ProductController;
-use App\Http\Controllers\BackendController\OrdersController;
-use App\Http\Controllers\BackendController\WishlistController;
-use App\Http\Controllers\BackendController\ShopController;
-use App\Http\Controllers\BackendController\AddressController;
-use App\Http\Controllers\BackendController\CheckoutController;
-// Authentication Controllers
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-
+use App\Http\Controllers\BackendController\AddressController;
+// Backend Controllers
+use App\Http\Controllers\BackendController\CategoryController;
+use App\Http\Controllers\BackendController\CheckoutController;
+use App\Http\Controllers\BackendController\DashboardController;
+use App\Http\Controllers\BackendController\OrdersController;
+use App\Http\Controllers\BackendController\ProductController;
+use App\Http\Controllers\BackendController\ShopController;
+use App\Http\Controllers\BackendController\WishlistController;
+use App\Http\Controllers\CartController;
+// Authentication Controllers
+use App\Http\Controllers\FrontendController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,7 +56,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])->name('admin.login.store');
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Authenticated Routes
@@ -72,26 +69,28 @@ Route::middleware('auth')->group(function () {
 
     // Logout
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-    //order
+    // order
     Route::post('/admin/order-status/{id}', [DashboardController::class, 'updateOrderStatus'])->name('order.status.update');
-    Route::get('/admin/orders',[DashboardController::class, 'orders'])->name('orders.index');
+    Route::get('/admin/orders', [DashboardController::class, 'orders'])->name('orders.index');
     // Cart
     Route::get('/view-cart', [CartController::class, 'viewCart'])->name('cart.viewcart');
     Route::post('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
     Route::get('/cart/remove/{id}', [CartController::class, 'removeCart'])->name('cart.remove');
     Route::post('/cart/update/{id}', [CartController::class, 'updateCart'])->name('cart.update');
 
-
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('cart.wishlist');
     Route::get('/wishlist/toggle/{id}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
-
-
 
     // Checkout & Orders
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('cart.checkout');
     Route::post('/place-order', [OrdersController::class, 'store'])->name('place.order');
     Route::get('/account-orders', [OrdersController::class, 'myOrders'])->name('account.account-orders');
-    Route::get('/address/delete/{id}',[AddressController::class, 'destroy'])->name('address.delete');
+    Route::post('/store-address', [CheckoutController::class, 'storeAddress'])->name('checkout.storeAddress');
+    Route::post('/razorpay/order', [OrdersController::class, 'createRazorpayOrder'])->name('razorpay.order');
+
+    Route::post('/payment-success', [OrdersController::class, 'paymentSuccess'])->name('payment.success');
+
+    Route::get('/address/delete/{id}', [AddressController::class, 'destroy'])->name('address.delete');
 });
 // Category
 Route::prefix('admin/category')->group(function () {

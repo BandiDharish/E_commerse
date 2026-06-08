@@ -221,36 +221,27 @@
 
                                         <div class="group-action">
 
-                                            <div class="wg-quantity">
-
-                                                <!-- Minus Button -->
-                                                <button type="button" class="btn-quantity btn-decrease">
-
-                                                    <i class="icon icon-minus"></i>
-
-                                                </button>
-
-                                                <!-- Quantity Input -->
-                                                <input class="quantity-product" type="text" id="product-quantity"
-                                                    name="quantity" value="1" readonly>
-
-                                                <!-- Plus Button -->
-                                                <button type="button" class="btn-quantity btn-increase">
-
-                                                    <i class="icon icon-plus"></i>
-
-                                                </button>
-
-                                            </div>
+                                            @include('frontend.partials.quantity-buttons', [
+                                                'quantity' => 1,
+                                                'stock' => $product->stock,
+                                            ])
 
                                         </div>
 
                                         <!-- Add To Cart Button -->
-                                        <button type="submit" class="btn btn-dark w-100 mt-3">
+                                        @if ($product->stock > 0)
+                                            <button type="submit" class="btn btn-dark w-100 mt-3">
 
-                                            Add To Cart
+                                                Add To Cart
 
-                                        </button>
+                                            </button>
+                                        @else
+                                            <button type="button" class="btn btn-secondary w-100 mt-3" disabled>
+
+                                                Out Of Stock
+
+                                            </button>
+                                        @endif
 
                                     </form>
                                 @else
@@ -1433,4 +1424,117 @@
         </div>
     </div>
     <!-- /Relate Product -->
+    <script>
+        document.addEventListener(
+            'DOMContentLoaded',
+            function() {
+
+                const minusBtn =
+                    document.querySelector(
+                        '.btn-decrease'
+                    );
+
+                const plusBtn =
+                    document.querySelector(
+                        '.btn-increase'
+                    );
+
+                const qtyInput =
+                    document.getElementById(
+                        'product-quantity'
+                    );
+
+                const maxStock =
+                    parseInt(
+                        qtyInput.dataset.stock
+                    );
+
+                /**
+                 * Increase
+                 */
+                plusBtn?.addEventListener(
+                    'click',
+                    function() {
+
+                        let qty =
+                            parseInt(
+                                qtyInput.value
+                            );
+
+                        if (qty < maxStock) {
+
+                            qtyInput.value =
+                                qty + 1;
+                        }
+
+                        /**
+                         * Disable +
+                         */
+                        if (
+                            parseInt(qtyInput.value) >=
+                            maxStock
+                        ) {
+
+                            plusBtn.disabled =
+                                true;
+                        }
+
+                        minusBtn.disabled =
+                            false;
+                    }
+                );
+
+                /**
+                 * Decrease
+                 */
+                minusBtn?.addEventListener(
+                    'click',
+                    function() {
+
+                        let qty =
+                            parseInt(
+                                qtyInput.value
+                            );
+
+                        if (qty > 1) {
+
+                            qtyInput.value =
+                                qty - 1;
+                        }
+
+                        /**
+                         * Enable +
+                         */
+                        if (
+                            parseInt(qtyInput.value) <
+                            maxStock
+                        ) {
+
+                            plusBtn.disabled =
+                                false;
+                        }
+
+                        if (
+                            parseInt(qtyInput.value) <=
+                            1
+                        ) {
+
+                            minusBtn.disabled =
+                                true;
+                        }
+                    }
+                );
+
+                /**
+                 * Initial State
+                 */
+                minusBtn.disabled = true;
+
+                if (maxStock <= 1) {
+
+                    plusBtn.disabled = true;
+                }
+            }
+        );
+    </script>
 @endsection

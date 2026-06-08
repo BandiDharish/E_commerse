@@ -144,6 +144,14 @@
                 <input type="text" name="weight" value="{{ $product->weight }}" class="form-control">
 
             </div>
+            <!-- Stock -->
+            <div class="mb-3">
+
+                <label>Stock Quantity</label>
+
+                <input type="number" name="stock" class="form-control" min="0" value="{{ $product->stock }}">
+
+            </div>
 
             <button class="btn btn-primary">
                 Update Product
