@@ -56,6 +56,7 @@ return new class extends Migration
                     'pending',
                     'processing',
                     'shipped',
+                    'out_for_delivery',
                     'delivered',
                     'cancelled'
                 ]

@@ -14,13 +14,17 @@ class OrderSucessMail extends Mailable
     use Queueable, SerializesModels;
 
     public $order;
+    public $type;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Order $order)
-    {
+    public function __construct(
+        Order $order,
+        $type = 'user'
+    ) {
         $this->order = $order;
+        $this->type = $type;
     }
 
     /**
@@ -29,7 +33,14 @@ class OrderSucessMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Order Placed Successfully',
+
+            subject:
+            $this->type == 'admin'
+            ? 'New Order Received #' .
+                $this->order->id
+            : 'Order Placed Successfully #' .
+                $this->order->id
+
         );
     }
 
@@ -39,17 +50,23 @@ class OrderSucessMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.order-success',
+
+            view:
+            'emails.order-success',
+
             with: [
-                'order' => $this->order,
+
+                'order' =>
+                $this->order,
+
+                'type' =>
+                $this->type,
             ],
         );
     }
 
     /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * Get attachments.
      */
     public function attachments(): array
     {

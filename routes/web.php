@@ -11,11 +11,13 @@ use App\Http\Controllers\BackendController\OrdersController;
 use App\Http\Controllers\BackendController\ProductController;
 use App\Http\Controllers\BackendController\ShopController;
 use App\Http\Controllers\BackendController\WishlistController;
+ use App\Http\Controllers\BackendController\PaymentController;
 use App\Http\Controllers\CartController;
 // Authentication Controllers
 use App\Http\Controllers\FrontendController;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\ReviewController;
 /*
 |--------------------------------------------------------------------------
 | Frontend Routes
@@ -39,7 +41,8 @@ Route::get('/return-and-refund', [FrontendController::class, 'returnandrefund'])
 Route::get('/invoice', [FrontendController::class, 'invoice'])->name('orders.invoice');
 Route::get('/thank-you', [FrontendController::class, 'thankyou'])->name('orders.thankyou');
 Route::get('/order-tracking', [FrontendController::class, 'orderTracking'])->name('orders.order-tracking');
-Route::post('/address/store', [AddressController::class, 'store'])->name('address.store');
+Route::post('/review/store',[ReviewController::class, 'store'])->name('review.store');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -54,8 +57,21 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
     Route::get('/admin/login', [AuthenticatedSessionController::class, 'create'])->name('admin.login');
     Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])->name('admin.login.store');
+  
 });
+/*
+|--------------------------------------------------------------------------
+| Public Cart + Wishlist
+|--------------------------------------------------------------------------
+*/
+  
+    Route::get('/view-cart', [CartController::class, 'viewCart'])->name('cart.viewcart');
+    Route::post('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
+    Route::get('/cart/remove/{id}', [CartController::class, 'removeCart'])->name('cart.remove');
+    Route::post('/cart/update/{id}', [CartController::class, 'updateCart'])->name('cart.update');
 
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('cart.wishlist');
+    Route::get('/wishlist/toggle/{id}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 /*
 |--------------------------------------------------------------------------
 | Authenticated Routes
@@ -72,14 +88,7 @@ Route::middleware('auth')->group(function () {
     // order
     Route::post('/admin/order-status/{id}', [DashboardController::class, 'updateOrderStatus'])->name('order.status.update');
     Route::get('/admin/orders', [DashboardController::class, 'orders'])->name('orders.index');
-    // Cart
-    Route::get('/view-cart', [CartController::class, 'viewCart'])->name('cart.viewcart');
-    Route::post('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
-    Route::get('/cart/remove/{id}', [CartController::class, 'removeCart'])->name('cart.remove');
-    Route::post('/cart/update/{id}', [CartController::class, 'updateCart'])->name('cart.update');
 
-    Route::get('/wishlist', [WishlistController::class, 'index'])->name('cart.wishlist');
-    Route::get('/wishlist/toggle/{id}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 
     // Checkout & Orders
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('cart.checkout');
@@ -91,6 +100,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/payment-success', [OrdersController::class, 'paymentSuccess'])->name('payment.success');
 
     Route::get('/address/delete/{id}', [AddressController::class, 'destroy'])->name('address.delete');
+   Route::post('/address/store', [AddressController::class, 'store'])->name('address.store');
+
+
+Route::post('/razorpay/create-order',[PaymentController::class, 'createOrder'])->name('razorpay.create.order');
+
+Route::post('/razorpay/payment-success',[PaymentController::class, 'paymentSuccess'])->name('razorpay.payment.success');
+Route::get('/order-tracking/{id}',[OrdersController::class, 'tracking'])->name('orders.order-tracking');
+
 });
 // Category
 Route::prefix('admin/category')->group(function () {

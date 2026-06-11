@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Product;
 use App\Models\Address;
+use App\Models\Payment;
 
 class Order extends Model
 {
@@ -16,12 +17,47 @@ class Order extends Model
         'product_id',
         'quantity',
         'product_summary',
-        'payment_method',
         'subtotal',
         'shipping',
         'discount',
         'total_amount',
-        'status'
+        'status',
+
+        // Tracking Dates
+        'expected_delivery_date',
+        'delivered_at',
+        'cancelled_at',
+    ];
+
+    /**
+     * Type Casting
+     */
+    protected $casts = [
+
+        'subtotal' =>
+        'decimal:2',
+
+        'shipping' =>
+        'decimal:2',
+
+        'discount' =>
+        'decimal:2',
+
+        'total_amount' =>
+        'decimal:2',
+
+        'quantity' =>
+        'integer',
+
+        // Tracking Dates
+        'expected_delivery_date' =>
+        'datetime',
+
+        'delivered_at' =>
+        'datetime',
+
+        'cancelled_at' =>
+        'datetime',
     ];
 
     /**
@@ -39,8 +75,7 @@ class Order extends Model
      */
     public function product()
     {
-        return $this->belongsTo( Product::class
-        );
+        return $this->belongsTo(Product::class );
     }
 
     /**
@@ -48,8 +83,19 @@ class Order extends Model
      */
     public function address()
     {
-        return $this->belongsTo( Address::class);
+        return $this->belongsTo(
+            Address::class
+        );
     }
-    
-}
 
+    /**
+     * Payment Relation
+     */
+    public function payment()
+    {
+        return $this->hasOne(
+            Payment::class
+        );
+    }
+ 
+}

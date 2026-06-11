@@ -31,7 +31,7 @@
                         <th>Qty</th>
                         <th>Payment</th>
                         <th>Total</th>
-                        <th>Status</th>
+                        <th>Order_Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -64,7 +64,25 @@
                             </td>
 
                             <td>
-                                {{ ucfirst($order->payment_method) }}
+
+                                <span
+                                    class="badge
+                                             @if ($order->payment?->payment_status == 'paid') bg-success
+
+                                             @elseif($order->payment?->payment_status == 'pending')
+                                                 bg-warning text-dark
+
+                                             @elseif($order->payment?->payment_status == 'failed')
+                                                    bg-danger
+
+                                             @else
+                                                 bg-secondary @endif
+    ">
+
+                                    {{ ucfirst($order->payment?->payment_status ?? 'pending') }}
+
+                                </span>
+
                             </td>
 
                             <td>
@@ -89,6 +107,9 @@
 
                                         <option value="shipped" {{ $order->status == 'shipped' ? 'selected' : '' }}>
                                             Shipped
+                                        </option>
+                                        <option value="out_for_delivery" {{ $order->status == 'out_for_delivery' ? 'selected' : '' }}> 
+                                            Out For Delivery
                                         </option>
 
                                         <option value="delivered" {{ $order->status == 'delivered' ? 'selected' : '' }}>

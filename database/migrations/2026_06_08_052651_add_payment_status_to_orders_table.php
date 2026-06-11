@@ -19,9 +19,7 @@ return new class extends Migration
                 'pending',
                 'paid',
                 'failed'
-            ]
-        )->default('pending')
-        ->after('payment_method');
+            ])->default('pending') ->after('payment_method');
     });
 }
 
@@ -33,9 +31,7 @@ public function down(): void
 {
     Schema::table('orders', function (Blueprint $table) {
 
-        $table->dropColumn(
-            'payment_status'
-        );
+        $table->dropColumn('payment_status');
     });
 }
 

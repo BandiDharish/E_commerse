@@ -10,81 +10,181 @@ use Illuminate\Support\Facades\Auth;
 class AddressController extends Controller
 {
     /**
-     * Store Address
+     * Store / Update Address
      */
+    public function store(
+        Request $request
+    ) {
 
+        $request->validate([
 
-public function store(Request $request)
-{
-    $request->validate([
-        'first_name' => 'required',
-        'email' => 'required|email',
-        'phone' => 'required',
-        'country' => 'required',
-        'city' => 'required',
-        'street' => 'required',
-        'state' => 'required',
-        'postal_code' => 'required',
-        'payment_method' => 'required',
-    ]);
+            'first_name' =>
+            'required',
 
-    // Existing Address
-    if ($request->address_id) {
+            'email' =>
+            'required|email',
 
-        $address = Address::where('id', $request->address_id)
-            ->where('user_id', Auth::id())
-            ->first();
+            'phone' =>
+            'required',
 
-        if ($address) {
+            'country' =>
+            'required',
 
-            $address->update([ 'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'country' => $request->country,
-                'city' => $request->city,
-                'street' => $request->street,
-                'state' => $request->state,
-                'postal_code' => $request->postal_code,
-            ]);
+            'city' =>
+            'required',
+
+            'street' =>
+            'required',
+
+            'state' =>
+            'required',
+
+            'postal_code' =>
+            'required',
+        ]);
+
+        /**
+         * Existing Address
+         */
+        if (
+            $request->address_id
+        ) {
+
+            $address =
+                Address::where(
+                    'id',
+                    $request->address_id
+                )
+                ->where(
+                    'user_id',
+                    Auth::id()
+                )
+                ->first();
+
+            if ($address) {
+
+                $address->update([
+
+                    'first_name' =>
+                    $request
+                        ->first_name,
+
+                    'last_name' =>
+                    $request
+                        ->last_name,
+
+                    'email' =>
+                    $request
+                        ->email,
+
+                    'phone' =>
+                    $request
+                        ->phone,
+
+                    'country' =>
+                    $request
+                        ->country,
+
+                    'city' =>
+                    $request
+                        ->city,
+
+                    'street' =>
+                    $request
+                        ->street,
+
+                    'state' =>
+                    $request
+                        ->state,
+
+                    'postal_code' =>
+                    $request
+                        ->postal_code,
+                ]);
+            }
+
+        } else {
+
+            /**
+             * New Address
+             */
+            $address =
+                Address::create([
+
+                    'user_id' =>
+                    Auth::id(),
+
+                    'first_name' =>
+                    $request
+                        ->first_name,
+
+                    'last_name' =>
+                    $request
+                        ->last_name,
+
+                    'email' =>
+                    $request
+                        ->email,
+
+                    'phone' =>
+                    $request
+                        ->phone,
+
+                    'country' =>
+                    $request
+                        ->country,
+
+                    'city' =>
+                    $request
+                        ->city,
+
+                    'street' =>
+                    $request
+                        ->street,
+
+                    'state' =>
+                    $request
+                        ->state,
+
+                    'postal_code' =>
+                    $request
+                        ->postal_code,
+                ]);
         }
 
-    } else {
+        return response()->json([
 
-        // New Address
-        $address = Address::create([
-            'user_id' => Auth::id(),
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'country' => $request->country,
-            'city' => $request->city,
-            'street' => $request->street,
-            'state' => $request->state,
-            'postal_code' => $request->postal_code,
+            'success' => true,
+
+            'message' =>
+            'Address saved successfully',
+
+            'address_id' =>
+            $address->id,
         ]);
     }
 
-    // Create order
-    Order::create([
-        'user_id' => Auth::id(),
-        'address_id' => $address->id,
-        'payment_method' => $request->payment_method,
-    ]);
+    /**
+     * Delete Address
+     */
+    public function destroy($id)
+    {
+        $address =
+            Address::where(
+                'id',
+                $id
+            )
+            ->where(
+                'user_id',
+                Auth::id()
+            )
+            ->firstOrFail();
 
-    return redirect()
-        ->back()
-        ->with('success', 'Order placed successfully!');
-}
+        $address->delete();
 
-        // return redirect()->back()->with('success','Address saved successfully!'  );
-    
-
-public function destroy($id)
-{
-    $address = Address::where( 'id', $id)->where('user_id',Auth::id())->firstOrFail();
-   $address->delete();
-    return back()->with('success','Address deleted successfully!');
-}
+        return back()->with(
+            'success',
+            'Address deleted successfully!'
+        );
+    }
 }

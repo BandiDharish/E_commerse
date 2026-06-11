@@ -130,7 +130,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-<!--- cart---->
+    <!--- cart---->
     <script>
         $(document).ready(function() {
 
@@ -429,7 +429,8 @@
         });
     </script>
 
-<!-- razerpay--->
+    <!-- razerpay--->
+
     <script>
         $(document).ready(function() {
 
@@ -437,71 +438,68 @@
 
                 e.preventDefault();
 
-                let paymentMethod =
-                    $('input[name="payment_method"]:checked')
-                    .val();
+                let paymentMethod = $('input[name="payment_method"]:checked') .val();
 
-                // ===================
-                // CASH ON DELIVERY
-                // ===================
+                /**
+                 * CASH ON DELIVERY
+                 */
                 if (
-                    paymentMethod ===
-                    'cash_on_delivery'
+                    paymentMethod == 'cash_on_delivery'
                 ) {
 
-                    $('.tf-checkout-cart-main')
-                        .submit();
+                    $('.tf-checkout-cart-main') .submit();
 
                     return;
                 }
 
-                // ===================
-                // RAZORPAY PAYMENT
-                // ===================
+                /**
+                 * CREATE RAZORPAY ORDER
+                 */
                 $.ajax({
 
                     url: "{{ route('razorpay.order') }}",
 
                     method: 'POST',
 
-                    data: {
-                        _token: "{{ csrf_token() }}"
+                    data: { _token: "{{ csrf_token() }}"
                     },
 
                     success: function(
                         response
                     ) {
+                        console.log(response);
 
-                        if (
-                            !response.success
-                        ) {
-
-                            alert(
-                                response.message
-                            );
-
-                            return;
+                        if (!response.success) {
+                           alert( response.message);
+                             return;
                         }
 
                         let options = {
 
-                            key: "{{ config('services.razorpay.key') }}",
+                            key: response.key,
 
                             amount: response.amount,
 
-                            currency: "INR",
+                            currency: response.currency,
 
                             name: "Your Store",
 
                             description: "Order Payment",
 
-                            order_id: response
-                                .razorpay_order_id,
+                            /**
+                             * Correct Order ID
+                             */
+                            order_id: response.order_id,
 
                             handler: function(
                                 razorpayResponse
                             ) {
 
+                                console.log(razorpayResponse);
+
+                                /**
+                                 * SAVE PAYMENT
+                                 */
                                 $.ajax({
 
                                     url: "{{ route('payment.success') }}",
@@ -509,48 +507,42 @@
                                     method: 'POST',
 
                                     data: {
+                                           _token: "{{ csrf_token() }}",
 
-                                        _token: "{{ csrf_token() }}",
+                                        /**
+                                         * Correct Fields
+                                         */
+                                        razorpay_payment_id: razorpayResponse.razorpay_payment_id,
 
-                                        payment_id: razorpayResponse
-                                            .razorpay_payment_id,
+                                        razorpay_order_id: razorpayResponse.razorpay_order_id,
 
-                                        address_id: $('#address_id')
-                                            .val()
+                                        razorpay_signature: razorpayResponse.razorpay_signature,
+
+                                        /**
+                                         * Address ID
+                                         */
+                                        address_id: $('#address_id').val()
                                     },
 
-                                    success: function(
-                                        res
-                                    ) {
+                                    success: function(res) {
 
-                                        if (
-                                            res.success
-                                        ) {
+                                        console.log( res);
 
-                                            window
-                                                .location
-                                                .href =
-                                                "{{ route('account.account-orders') }}";
+                                        if ( res.success) {
+
+                                            window.location.href ="{{ route('account.account-orders') }}";
 
                                         } else {
 
-                                            alert(
-                                                res.message
-                                            );
+                                            alert( res.message);
                                         }
                                     },
 
-                                    error: function(
-                                        xhr
-                                    ) {
+                                    error: function(xhr) {
 
-                                        console
-                                            .log(xhr
-                                                .responseText);
+                                        console.log( xhr.responseText);
 
-                                        alert(
-                                            'Payment success but order save failed'
-                                        );
+                                        alert(xhr.responseText);
                                     }
                                 });
                             },
@@ -591,50 +583,46 @@
                             xhr.responseText
                         );
 
-                        alert(
-                            'Unable to create Razorpay order'
+                        alert('Unable to create Razorpay order'
                         );
                     }
                 });
-
             });
-
         });
     </script>
 
-<!-----alert procedu to check out------------->
-<script>
-$(document).ready(function () {
 
-    $('.action-checkout').click(
-        function (e) {
+    <!-----alert procedu to check out------------->
+    <script>
+        $(document).ready(function() {
 
-            // Checkbox not checked
-            if (
-                !$('#checkOutAgree')
-                .is(':checked')
-            ) {
+            $('.action-checkout').click(
+                function(e) {
 
-                // Stop page redirect
-                e.preventDefault();
+                    // Checkbox not checked
+                    if (
+                        !$('#checkOutAgree')
+                        .is(':checked')
+                    ) {
 
-                // Show popup
-                alert(
-                    'Please agree to the terms and conditions'
-                );
+                        // Stop page redirect
+                        e.preventDefault();
 
-                return false;
-            }
+                        // Show popup
+                        alert('Please agree to the terms and conditions');
 
-            // Checkbox checked
-            $(this)
-                .closest('form')
-                .submit();
-        }
-    );
+                        return false;
+                    }
 
-});
-</script>
+                    // Checkbox checked
+                    $(this)
+                        .closest('form')
+                        .submit();
+                }
+            );
+
+        });
+    </script>
 
 
 

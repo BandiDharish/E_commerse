@@ -42,8 +42,14 @@ class Product extends Model
             return false;
         }
 
-        return Wishlist::where('user_id', Auth::id())
-            ->where('product_id', $this->id)
-            ->exists();
+        return Wishlist::where('user_id', Auth::id())->where('product_id', $this->id)->exists();
+    }
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }

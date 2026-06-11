@@ -8,6 +8,7 @@ use App\Models\Wishlist;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Order;
+use App\Models\Review;
 
 class FrontendController extends Controller
 {
@@ -15,11 +16,23 @@ class FrontendController extends Controller
     {
         $categories = Category::all();
         $products = Product::latest()->take(8)->get();
-
-        return view('frontend.pages.index', compact('categories', 'products'));
+        $trendingProducts = Product::withSum('orders', 'quantity')
+            ->orderByDesc('orders_sum_quantity')
+            ->take(8)
+            ->get();
+        // $testimonials = Review::with(['user','product']) ->where('rating', 5)->latest()->take(6)->get();
+        $testimonials = Review::with([
+        'user',
+        'product'
+    ])
+    ->orderByDesc('rating')
+    ->orderByDesc('created_at')
+    ->take(6)
+    ->get();
+        return view('frontend.pages.index', compact('categories', 'products', 'trendingProducts', 'testimonials'));
     }
 
-    
+
 
     public function accountOrders()
     {
@@ -58,7 +71,7 @@ class FrontendController extends Controller
         );
     }
 
-  
+
 
     public function login()
     {
@@ -92,7 +105,7 @@ class FrontendController extends Controller
         return view('frontend.pages.products.compare');
     }
 
- 
+
 
     public function productdetails($id)
     {

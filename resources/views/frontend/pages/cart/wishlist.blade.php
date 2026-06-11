@@ -80,11 +80,13 @@
             </div>
 
             <!-- Pagination -->
-            <div class="mt-5 d-flex justify-content-center">
+            @if (method_exists($wishlists, 'links'))
+                <div class="mt-5 d-flex justify-content-center">
 
-                {{ $wishlists->links() }}
+                    {{ $wishlists->links() }}
 
-            </div>
+                </div>
+            @endif
 
         </div>
     </div>

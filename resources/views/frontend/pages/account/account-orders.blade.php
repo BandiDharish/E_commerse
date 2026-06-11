@@ -20,7 +20,7 @@
 
                 <h3>My Orders</h3>
 
-                <p class="text-body-1 cl-text-2">       
+                <p class="text-body-1 cl-text-2">
                     Track your orders and view purchase history.
                 </p>
             </div>
@@ -44,7 +44,7 @@
                         </h4>
 
 
-                        <div class="my-order_list d-grid gap-24">
+                        <div class="my-order_list d-grid gap-24 custom-order-scroll">
 
                             @forelse($orders as $order)
                                 <div class="wg-my-order p-3 border rounded shadow-sm">
@@ -79,12 +79,14 @@
                                                     @php
                                                         $cleanName = trim(explode('×', $name)[0]);
 
-                                                        $product = \App\Models\Product::where('name',$cleanName,)->first();
+                                                        $product = \App\Models\Product::where(
+                                                            'name',
+                                                            $cleanName,
+                                                        )->first();
                                                     @endphp
 
                                                     @if ($product && $product->thumbnail)
-                                                        <a
-                                                            href="{{ route('products.productdetails', $product->id) }}">
+                                                        <a href="{{ route('products.productdetails', $product->id) }}">
 
                                                             <img src="{{ asset('storage/' . $product->thumbnail) }}"
                                                                 alt="{{ $product->name }}" class="img-fluid rounded border"
@@ -98,7 +100,6 @@
 
                                         </div>
 
-                                        {{-- Order Details --}}
                                         <div class="col-md-10">
 
                                             {{-- Product Name --}}
@@ -129,11 +130,13 @@
 
                                                 <p class="mb-1">
                                                     <strong>Email:</strong>
+
                                                     {{ $order->address->email }}
                                                 </p>
 
                                                 <p class="mb-1">
                                                     <strong>Phone:</strong>
+
                                                     {{ $order->address->phone }}
                                                 </p>
 
@@ -149,11 +152,40 @@
                                                 </p>
                                             @endif
 
-                                            {{-- Payment --}}
+                                            {{-- Payment Method --}}
                                             <p class="mb-1">
                                                 <strong>Payment:</strong>
 
-                                                {{ ucfirst(str_replace('_', ' ', $order->payment_method)) }}
+                                                {{ ucfirst(str_replace('_', ' ', $order->payment?->payment_method ?? 'N/A')) }}
+                                            </p>
+
+                                            {{-- Payment Status --}}
+                                            <p class="mb-1">
+                                                <strong>Payment Status:</strong>
+
+                                                <span
+                                                    class="badge
+                                                        @if ($order->payment?->payment_status == 'paid') bg-success
+
+                                                        @elseif ($order->payment?->payment_status == 'pending')
+                                                            bg-warning text-dark
+
+                                                        @elseif ($order->payment?->payment_status == 'failed')
+                                                            bg-danger
+
+                                                        @else
+                                                            bg-secondary @endif ">
+
+                                                    {{ ucfirst($order->payment?->payment_status ?? 'pending') }}
+
+                                                </span>
+                                            </p>
+
+                                            {{-- Transaction ID --}}
+                                            <p class="mb-1">
+                                                <strong>Transaction ID:</strong>
+
+                                                {{ $order->payment?->transaction_id ?? 'N/A' }}
                                             </p>
 
                                             {{-- Total --}}
@@ -170,7 +202,16 @@
                                                 {{ $order->created_at->format('d M Y') }}
                                             </p>
 
+                                            <a href="/order-tracking/{{ $order->id }}"
+                                                class="btn btn-dark btn-sm rounded-pill">
+
+                                                Track Order
+
+                                            </a>
+
                                         </div>
+
+
 
                                     </div>
 
